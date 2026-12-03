@@ -1,99 +1,340 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MeuCofre Seguro — Criar Cofre</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta - MeuCofre Seguro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
-  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-    <h1 class="text-2xl font-bold text-white mb-1">Criar Cofre</h1>
-    <p class="text-sm text-slate-400 mb-6">Seus dados serão salvos na nuvem vinculados à sua conta.</p>
+<body class="bg-gray-100 font-sans">
 
-    <form id="form-cadastro" class="space-y-4">
-      <div>
-        <label for="nome" class="block text-sm font-medium text-slate-300 mb-1">Nome</label>
-        <input id="nome" name="nome" type="text" required
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-      </div>
+    <div class="min-h-screen flex items-center justify-center p-4">
 
-      <div>
-        <label for="email" class="block text-sm font-medium text-slate-300 mb-1">E-mail</label>
-        <input id="email" name="email" type="email" required
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-      </div>
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 overflow-hidden">
 
-      <div>
-        <label for="senha-mestra" class="block text-sm font-medium text-slate-300 mb-1">Senha Mestra</label>
-        <input id="senha-mestra" name="senhaMestra" type="password" required
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-      </div>
+            <!-- ETAPA 1 -->
+            <div id="step-1">
+                <div class="flex flex-col items-center mb-8">
+                    <div class="p-4 bg-indigo-100 rounded-full text-indigo-600">
+                        <svg class="h-10 w-10" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-900 mt-4">Criar Novo Cofre</h1>
+                    <p class="text-gray-600">Vamos começar.</p>
+                </div>
 
-      <div>
-        <label for="chave-secreta" class="block text-sm font-medium text-slate-300 mb-1">Chave Secreta</label>
-        <input id="chave-secreta" name="chaveSecreta" type="password" required
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-      </div>
+                <form id="registerForm-step1" class="space-y-4">
+                    <div>
+                        <label for="nome" class="block text-sm font-medium text-gray-700">Nome</label>
+                        <input id="nome" name="nome" type="text" placeholder="Como podemos te chamar?"
+                               class="w-full mt-1 px-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
 
-      <p id="mensagem-erro" class="text-sm text-rose-400 hidden"></p>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input id="email" name="email" type="email" required placeholder="seu.email@exemplo.com"
+                               class="w-full mt-1 px-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
 
-      <button id="btn-cadastrar" type="submit"
-        class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 py-2.5 text-sm font-semibold text-white transition">
-        Criar Cofre
-      </button>
-    </form>
+                    <!-- SENHA MESTRA + MOSTRAR/OCULTAR + GERAR SENHA MESTRA -->
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <label for="senha-mestra-reg" class="block text-sm font-medium text-gray-700">Crie sua Senha Mestra</label>
+                            <div class="flex items-center space-x-3">
+                                <button id="btn-gerar-senha-mestra" type="button"
+                                        class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+                                    <ion-icon name="refresh-outline" class="text-sm"></ion-icon>
+                                    <span>Gerar Senha Mestra</span>
+                                </button>
+                                <button id="btn-copiar-senha-mestra" type="button" title="Copiar Senha Mestra"
+                                        class="text-xs font-medium text-gray-500 hover:text-indigo-600 flex items-center space-x-1">
+                                    <ion-icon name="clipboard-outline" class="text-sm"></ion-icon>
+                                    <span>Copiar</span>
+                                </button>
+                            </div>
+                        </div>
 
-    <p class="text-xs text-slate-400 mt-6 text-center">
-      Já tem cofre? <a href="login.html" class="text-indigo-400 hover:underline">Fazer login</a>
-    </p>
-  </div>
+                        <div class="relative mt-1">
+                            <input id="senha-mestra-reg" name="senha-mestra-reg" type="password" required
+                                   class="w-full mt-1 px-3 py-3 pr-11 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Pelo menos 12 caracteres">
+                            <button id="btn-toggle-senha-mestra" type="button" title="Mostrar ou ocultar senha mestra"
+                                    class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-indigo-600">
+                                <ion-icon id="icon-toggle-senha-mestra" name="eye-outline" class="text-xl"></ion-icon>
+                            </button>
+                        </div>
+                    </div>
 
-  <script>
-    const formCadastro = document.getElementById('form-cadastro');
-    const mensagemErro = document.getElementById('mensagem-erro');
-    const btnCadastrar = document.getElementById('btn-cadastrar');
+                    <!-- CONFIRMAR SENHA MESTRA + MOSTRAR/OCULTAR -->
+                    <div>
+                        <label for="confirmar-senha" class="block text-sm font-medium text-gray-700">Confirme sua Senha Mestra</label>
+                        <div class="relative mt-1">
+                            <input id="confirmar-senha" name="confirmar-senha" type="password" required
+                                   class="w-full px-3 py-3 pr-11 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <button id="btn-toggle-confirmar-senha" type="button" title="Mostrar ou ocultar confirmação"
+                                    class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-indigo-600">
+                                <ion-icon id="icon-toggle-confirmar-senha" name="eye-outline" class="text-xl"></ion-icon>
+                            </button>
+                        </div>
+                        <p id="password-error" class="text-red-500 text-sm mt-1 hidden">As senhas não coincidem.</p>
+                    </div>
 
-    formCadastro.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      mensagemErro.classList.add('hidden');
-      mensagemErro.textContent = '';
+                    <!-- GERADOR DE CHAVE SECRETA -->
+                    <div class="pt-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            🔑 Gerar Chave Secreta
+                        </label>
+                        <div class="relative bg-gray-900 text-green-400 font-mono p-4 rounded-lg text-center text-lg break-all">
+                            <span id="generated-key">Clique abaixo para gerar sua chave</span>
+                            <button id="btn-copiar-chave" type="button" class="absolute top-3 right-3 text-gray-400 hover:text-white" title="Copiar Chave">
+                                <ion-icon name="clipboard-outline" class="text-2xl"></ion-icon>
+                            </button>
+                        </div>
+                        <button id="btn-gerar-chave" type="button"
+                                class="w-full mt-3 flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-md font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none transition duration-150">
+                            <ion-icon name="key-outline" class="mr-2 text-xl"></ion-icon>
+                            Gerar Chave Secreta
+                        </button>
+                        <p class="text-xs text-gray-500 mt-2">
+                            Guarde sua chave em local seguro. Ela é necessária para descriptografar seu cofre e não pode ser recuperada se perdida.
+                        </p>
+                    </div>
 
-      const payload = {
-        nome: document.getElementById('nome').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        senhaMestra: document.getElementById('senha-mestra').value,
-        chaveSecreta: document.getElementById('chave-secreta').value
-      };
+                    <div>
+                        <button id="btn-avancar" type="submit"
+                                class="w-full flex justify-center py-3 px-4 mt-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                            Avançar
+                        </button>
+                    </div>
+                </form>
+            </div>
 
-      btnCadastrar.disabled = true;
-      btnCadastrar.textContent = 'Criando...';
+            <!-- ETAPA 2 (confirmar chave) -->
+            <div id="step-2" class="hidden">
+                <h1 class="text-2xl font-bold text-gray-900 mb-4">Etapa Final e Mais Importante!</h1>
+                <p class="text-gray-600 mb-4">
+                    Confirme que você guardou sua chave secreta. Ela será usada para proteger seus dados.
+                </p>
+                <p class="font-bold text-red-600 mb-4">Se você perder esta chave, você perderá o acesso ao seu cofre PARA SEMPRE.</p>
 
-      try {
-        const resp = await fetch('/api/cadastro', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+                <div class="mt-6">
+                    <label class="flex items-center space-x-3 cursor-pointer">
+                        <input id="chk-salvei-chave" type="checkbox" class="h-5 w-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                        <span class="text-gray-700 font-medium">Eu salvei minha Chave Secreta em um local seguro.</span>
+                    </label>
+                </div>
+
+                <form id="registerForm-step2" class="mt-6">
+                    <button id="btn-criar-conta" type="submit" disabled
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Criar Meu Cofre
+                    </button>
+                </form>
+            </div>
+
+            <div class="text-center mt-6">
+                <a href="login.html" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                    Já tem uma conta? Fazer Login
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const step1 = document.getElementById('step-1');
+            const step2 = document.getElementById('step-2');
+
+            const formStep1 = document.getElementById('registerForm-step1');
+            const nomeInput = document.getElementById('nome');
+            const emailInput = document.getElementById('email');
+            const senhaMestraInput = document.getElementById('senha-mestra-reg');
+            const confirmarSenhaInput = document.getElementById('confirmar-senha');
+            const passwordError = document.getElementById('password-error');
+
+            const btnToggleSenhaMestra = document.getElementById('btn-toggle-senha-mestra');
+            const iconToggleSenhaMestra = document.getElementById('icon-toggle-senha-mestra');
+            const btnToggleConfirmarSenha = document.getElementById('btn-toggle-confirmar-senha');
+            const iconToggleConfirmarSenha = document.getElementById('icon-toggle-confirmar-senha');
+            const btnGerarSenhaMestra = document.getElementById('btn-gerar-senha-mestra');
+            const btnCopiarSenhaMestra = document.getElementById('btn-copiar-senha-mestra');
+
+            const generatedKeySpan = document.getElementById('generated-key');
+            const btnGerarChave = document.getElementById('btn-gerar-chave');
+            const btnCopiarChave = document.getElementById('btn-copiar-chave');
+
+            const chkSalveiChave = document.getElementById('chk-salvei-chave');
+            const btnCriarConta = document.getElementById('btn-criar-conta');
+            const formStep2 = document.getElementById('registerForm-step2');
+
+            function togglePasswordVisibility(inputEl, iconEl) {
+                const isPassword = inputEl.type === 'password';
+                inputEl.type = isPassword ? 'text' : 'password';
+                iconEl.setAttribute('name', isPassword ? 'eye-off-outline' : 'eye-outline');
+            }
+
+            btnToggleSenhaMestra.addEventListener('click', () => {
+                togglePasswordVisibility(senhaMestraInput, iconToggleSenhaMestra);
+            });
+
+            btnToggleConfirmarSenha.addEventListener('click', () => {
+                togglePasswordVisibility(confirmarSenhaInput, iconToggleConfirmarSenha);
+            });
+
+            function generateMasterPassword(length = 20) {
+                const maiusculas = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                const minusculas = 'abcdefghijklmnopqrstuvwxyz';
+                const numeros = '0123456789';
+                const simbolos = '!@#$%^&*()-_=+[]{}';
+                const todos = maiusculas + minusculas + numeros + simbolos;
+
+                const randomBytes = new Uint8Array(length);
+                crypto.getRandomValues(randomBytes);
+
+                const chars = [
+                    maiusculas[randomBytes[0] % maiusculas.length],
+                    minusculas[randomBytes[1] % minusculas.length],
+                    numeros[randomBytes[2] % numeros.length],
+                    simbolos[randomBytes[3] % simbolos.length]
+                ];
+
+                for (let i = 4; i < length; i++) {
+                    chars.push(todos[randomBytes[i] % todos.length]);
+                }
+
+                const shuffleBytes = new Uint8Array(chars.length);
+                crypto.getRandomValues(shuffleBytes);
+                for (let i = chars.length - 1; i > 0; i--) {
+                    const j = shuffleBytes[i] % (i + 1);
+                    [chars[i], chars[j]] = [chars[j], chars[i]];
+                }
+
+                return chars.join('');
+            }
+
+            btnGerarSenhaMestra.addEventListener('click', () => {
+                const novaSenhaMestra = generateMasterPassword(20);
+                senhaMestraInput.value = novaSenhaMestra;
+                confirmarSenhaInput.value = novaSenhaMestra;
+                senhaMestraInput.type = 'text';
+                confirmarSenhaInput.type = 'text';
+                iconToggleSenhaMestra.setAttribute('name', 'eye-off-outline');
+                iconToggleConfirmarSenha.setAttribute('name', 'eye-off-outline');
+                passwordError.classList.add('hidden');
+            });
+
+            btnCopiarSenhaMestra.addEventListener('click', () => {
+                if (!senhaMestraInput.value) return;
+                navigator.clipboard.writeText(senhaMestraInput.value);
+                const icon = btnCopiarSenhaMestra.querySelector('ion-icon');
+                icon.setAttribute('name', 'checkmark-done-outline');
+                icon.classList.add('text-green-600');
+                setTimeout(() => {
+                    icon.setAttribute('name', 'clipboard-outline');
+                    icon.classList.remove('text-green-600');
+                }, 2000);
+            });
+
+            function generateSecretKey() {
+                const buffer = new Uint8Array(32);
+                crypto.getRandomValues(buffer);
+                const key = btoa(String.fromCharCode.apply(null, buffer));
+                return key.match(/.{1,10}/g).join('-');
+            }
+
+            btnGerarChave.addEventListener('click', () => {
+                const chave = generateSecretKey();
+                generatedKeySpan.textContent = chave;
+            });
+
+            btnCopiarChave.addEventListener('click', () => {
+                navigator.clipboard.writeText(generatedKeySpan.textContent);
+                const icon = btnCopiarChave.querySelector('ion-icon');
+                icon.setAttribute('name', 'checkmark-done');
+                icon.classList.add('text-green-500');
+                setTimeout(() => {
+                    icon.setAttribute('name', 'clipboard-outline');
+                    icon.classList.remove('text-green-500');
+                }, 2000);
+            });
+
+            formStep1.addEventListener('submit', (event) => {
+                event.preventDefault();
+                passwordError.classList.add('hidden');
+
+                const senha = senhaMestraInput.value;
+                const confirmacao = confirmarSenhaInput.value;
+                const chave = generatedKeySpan.textContent;
+
+                if (!emailInput.value.trim()) {
+                    passwordError.textContent = 'Informe seu email.';
+                    passwordError.classList.remove('hidden');
+                    return;
+                }
+                if (senha.length < 12) {
+                    passwordError.textContent = 'Sua senha mestra deve ter pelo menos 12 caracteres.';
+                    passwordError.classList.remove('hidden');
+                    return;
+                }
+                if (senha !== confirmacao) {
+                    passwordError.textContent = 'As senhas não coincidem.';
+                    passwordError.classList.remove('hidden');
+                    return;
+                }
+                if (!chave || chave.includes('Clique abaixo')) {
+                    passwordError.textContent = 'Gere sua chave secreta antes de prosseguir.';
+                    passwordError.classList.remove('hidden');
+                    return;
+                }
+
+                step1.classList.add('hidden');
+                step2.classList.remove('hidden');
+            });
+
+            chkSalveiChave.addEventListener('change', () => {
+                btnCriarConta.disabled = !chkSalveiChave.checked;
+            });
+
+            formStep2.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                btnCriarConta.disabled = true;
+                btnCriarConta.textContent = 'Criando seu cofre...';
+
+                try {
+                    const resp = await fetch('/api/auth/cadastro', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            nome: nomeInput.value.trim(),
+                            email: emailInput.value.trim(),
+                            senha_mestra: senhaMestraInput.value,
+                            chave_secreta: generatedKeySpan.textContent.trim()
+                        })
+                    });
+
+                    const data = await resp.json();
+                    if (!resp.ok) {
+                        alert(data.error || 'Erro ao criar conta.');
+                        btnCriarConta.disabled = false;
+                        btnCriarConta.textContent = 'Criar Meu Cofre';
+                        return;
+                    }
+
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('auth_user', JSON.stringify(data.user));
+                    window.location.href = 'app.html';
+                } catch {
+                    alert('Falha de comunicação com o servidor.');
+                    btnCriarConta.disabled = false;
+                    btnCriarConta.textContent = 'Criar Meu Cofre';
+                }
+            });
         });
-        const data = await resp.json();
+    </script>
 
-        if (!resp.ok) {
-          mensagemErro.textContent = data.erro || 'Não foi possível criar o cofre.';
-          mensagemErro.classList.remove('hidden');
-          btnCadastrar.disabled = false;
-          btnCadastrar.textContent = 'Criar Cofre';
-          return;
-        }
-
-        localStorage.setItem('cofre_usuario', JSON.stringify(data.usuario));
-        window.location.href = 'app.html';
-      } catch (err) {
-        mensagemErro.textContent = 'Erro de conexão com o servidor.';
-        mensagemErro.classList.remove('hidden');
-        btnCadastrar.disabled = false;
-        btnCadastrar.textContent = 'Criar Cofre';
-      }
-    });
-  </script>
 </body>
 </html>
