@@ -24,7 +24,6 @@ const pool = new Pool({
 
 app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.static(__dirname));
 
 // --- Criptografia AES-256-GCM ---
 function encryptText(plainText) {
@@ -616,14 +615,10 @@ app.delete('/api/compartilhamentos/:id', authMiddleware, async (req, res) => {
 
 app.get('/', (req, res) => {
     const publicLogin = path.join(__dirname, 'public', 'login.html');
-    const rootLogin = path.join(__dirname, 'login.html');
     if (fs.existsSync(publicLogin)) {
         return res.sendFile(publicLogin);
     }
-    if (fs.existsSync(rootLogin)) {
-        return res.sendFile(rootLogin);
-    }
-    res.status(404).send('login.html não encontrado.');
+    res.status(404).send('public/login.html não encontrado.');
 });
 
 app.listen(PORT, () => {
