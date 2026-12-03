@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { Pool } = require('pg');
@@ -12,12 +13,17 @@ const JWT_SECRET = process.env.JWT_SECRET || 'troque-este-segredo-em-producao';
 const VAULT_KEY_RAW = process.env.VAULT_ENCRYPTION_KEY || 'chave-padrao-desenvolvimento-32b!';
 const VAULT_KEY = crypto.createHash('sha256').update(VAULT_KEY_RAW).digest();
 
+if (!process.env.DATABASE_URL) {
+    console.warn('AVISO: DATABASE_URL não está definida nas variáveis de ambiente.');
+}
+
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false }
 });
 
 app.use(express.json({ limit: '15mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
 
 // --- Criptografia AES-256-GCM ---
@@ -609,7 +615,15 @@ app.delete('/api/compartilhamentos/:id', authMiddleware, async (req, res) => {
 });
 
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'login.html'));
+    const publicLogin = path.join(__dirname, 'public', 'login.html');
+    const rootLogin = path.join(__dirname, 'login.html');
+    if (fs.existsSync(publicLogin)) {
+        return res.sendFile(publicLogin);
+    }
+    if (fs.existsSync(rootLogin)) {
+        return res.sendFile(rootLogin);
+    }
+    res.status(404).send('login.html não encontrado.');
 });
 
 app.listen(PORT, () => {
