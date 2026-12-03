@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeuCofre Seguro — Entrar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <h1 class="text-2xl font-bold text-white mb-1">Destrancar Cofre</h1>
+    <p class="text-sm text-slate-400 mb-6">Entre com seu e-mail, senha mestra e chave secreta.</p>
+
+    <form id="form-login" class="space-y-4">
+      <div>
+        <label for="email" class="block text-sm font-medium text-slate-300 mb-1">E-mail</label>
+        <input id="email" name="email" type="email" required
+          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div>
+        <label for="senha-mestra" class="block text-sm font-medium text-slate-300 mb-1">Senha Mestra</label>
+        <input id="senha-mestra" name="senhaMestra" type="password" required
+          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div>
+        <label for="chave-secreta" class="block text-sm font-medium text-slate-300 mb-1">Chave Secreta</label>
+        <input id="chave-secreta" name="chaveSecreta" type="password" required
+          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <p id="mensagem-erro" class="text-sm text-rose-400 hidden"></p>
+
+      <button id="btn-entrar" type="submit"
+        class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 py-2.5 text-sm font-semibold text-white transition">
+        Entrar no Cofre
+      </button>
+    </form>
+
+    <p class="text-xs text-slate-400 mt-6 text-center">
+      Ainda não tem conta? <a href="cadastro.html" class="text-indigo-400 hover:underline">Criar cofre</a>
+    </p>
+  </div>
+
+  <script>
+    const formLogin = document.getElementById('form-login');
+    const mensagemErro = document.getElementById('mensagem-erro');
+    const btnEntrar = document.getElementById('btn-entrar');
+
+    formLogin.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      mensagemErro.classList.add('hidden');
+      mensagemErro.textContent = '';
+
+      const payload = {
+        email: document.getElementById('email').value.trim(),
+        senhaMestra: document.getElementById('senha-mestra').value,
+        chaveSecreta: document.getElementById('chave-secreta').value
+      };
+
+      btnEntrar.disabled = true;
+      btnEntrar.textContent = 'Entrando...';
+
+      try {
+        const resp = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          mensagemErro.textContent = data.erro || 'Credenciais inválidas.';
+          mensagemErro.classList.remove('hidden');
+          btnEntrar.disabled = false;
+          btnEntrar.textContent = 'Entrar no Cofre';
+          return;
+        }
+
+        localStorage.setItem('cofre_usuario', JSON.stringify(data.usuario));
+        window.location.href = 'app.html';
+      } catch (err) {
+        mensagemErro.textContent = 'Erro de conexão com o servidor.';
+        mensagemErro.classList.remove('hidden');
+        btnEntrar.disabled = false;
+        btnEntrar.textContent = 'Entrar no Cofre';
+      }
+    });
+  </script>
+</body>
+</html>
