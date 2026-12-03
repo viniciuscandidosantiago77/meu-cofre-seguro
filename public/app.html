@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeuCofre Seguro — Painel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto space-y-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-white">MeuCofre Seguro</h1>
+        <p id="info-usuario" class="text-sm text-slate-400">Carregando sessão...</p>
+      </div>
+      <button id="btn-sair" type="button"
+        class="rounded-lg bg-slate-800 hover:bg-slate-700 px-4 py-2 text-sm font-medium text-slate-200">
+        Sair
+      </button>
+    </header>
+
+    <!-- Seção de Senhas -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-semibold text-white">Senhas Salvas</h2>
+
+      <form id="form-senha" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <input id="senha-titulo" type="text" placeholder="Título (ex.: E-mail)" required
+          class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <input id="senha-login" type="text" placeholder="Usuário / E-mail" required
+          class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <input id="senha-valor" type="text" placeholder="Senha" required
+          class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <button type="submit"
+          class="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-sm font-semibold text-white">
+          Salvar Senha
+        </button>
+      </form>
+
+      <ul id="lista-senhas" class="divide-y divide-slate-800 text-sm"></ul>
+    </section>
+
+    <!-- Seção de Notas Seguras -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-semibold text-white">Notas Seguras</h2>
+
+      <form id="form-nota" class="space-y-3">
+        <input id="nota-titulo" type="text" placeholder="Título da nota" required
+          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <textarea id="nota-conteudo" rows="3" placeholder="Conteúdo da nota" required
+          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+        <button type="submit"
+          class="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-sm font-semibold text-white">
+          Salvar Nota
+        </button>
+      </form>
+
+      <ul id="lista-notas" class="divide-y divide-slate-800 text-sm"></ul>
+    </section>
+  </div>
+
+  <script>
+    const usuarioAtual = JSON.parse(localStorage.getItem('cofre_usuario') || 'null');
+    if (!usuarioAtual || !usuarioAtual.id) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('info-usuario').textContent =
+      `Logado como ${usuarioAtual.nome} (${usuarioAtual.email})`;
+
+    document.getElementById('btn-sair').addEventListener('click', () => {
+      localStorage.removeItem('cofre_usuario');
+      window.location.href = 'login.html';
+    });
+
+    const listaSenhas = document.getElementById('lista-senhas');
+    const listaNotas = document.getElementById('lista-notas');
+
+    async function carregarSenhas() {
+      const resp = await fetch(`/api/senhas?usuarioId=${encodeURIComponent(usuarioAtual.id)}`);
+      const itens = await resp.json();
+      listaSenhas.innerHTML = '';
+
+      if (!Array.isArray(itens) || itens.length === 0) {
+        listaSenhas.innerHTML = '<li class="py-3 text-slate-400">Nenhuma senha cadastrada ainda.</li>';
+        return;
+      }
+
+      itens.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'py-3 flex items-center justify-between gap-4';
+        li.innerHTML = `
+          <div>
+            <p class="font-medium text-white">${item.titulo}</p>
+            <p class="text-slate-400">${item.login_conta} — <span class="text-slate-200">${item.senha_criptografada}</span></p>
+          </div>
+          <button data-id="${item.id}" class="btn-excluir-senha text-rose-400 hover:underline text-xs">Excluir</button>
+        `;
+        listaSenhas.appendChild(li);
+      });
+
+      document.querySelectorAll('.btn-excluir-senha').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          await fetch(`/api/senhas/${id}?usuarioId=${encodeURIComponent(usuarioAtual.id)}`, {
+            method: 'DELETE'
+          });
+          carregarSenhas();
+        });
+      });
+    }
+
+    async function carregarNotas() {
+      const resp = await fetch(`/api/notas?usuarioId=${encodeURIComponent(usuarioAtual.id)}`);
+      const itens = await resp.json();
+      listaNotas.innerHTML = '';
+
+      if (!Array.isArray(itens) || itens.length === 0) {
+        listaNotas.innerHTML = '<li class="py-3 text-slate-400">Nenhuma nota cadastrada ainda.</li>';
+        return;
+      }
+
+      itens.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'py-3 flex items-center justify-between gap-4';
+        li.innerHTML = `
+          <div>
+            <p class="font-medium text-white">${item.titulo}</p>
+            <p class="text-slate-400 whitespace-pre-line">${item.conteudo_criptografado}</p>
+          </div>
+          <button data-id="${item.id}" class="btn-excluir-nota text-rose-400 hover:underline text-xs">Excluir</button>
+        `;
+        listaNotas.appendChild(li);
+      });
+
+      document.querySelectorAll('.btn-excluir-nota').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          await fetch(`/api/notas/${id}?usuarioId=${encodeURIComponent(usuarioAtual.id)}`, {
+            method: 'DELETE'
+          });
+          carregarNotas();
+        });
+      });
+    }
+
+    document.getElementById('form-senha').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById('senha-titulo').value.trim();
+      const login_conta = document.getElementById('senha-login').value.trim();
+      const senha_criptografada = document.getElementById('senha-valor').value;
+
+      const resp = await fetch('/api/senhas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usuarioId: usuarioAtual.id,
+          titulo,
+          login_conta,
+          senha_criptografada,
+          url_site: null,
+          forca_senha: 'Forte'
+        })
+      });
+
+      if (resp.ok) {
+        e.target.reset();
+        carregarSenhas();
+      }
+    });
+
+    document.getElementById('form-nota').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById('nota-titulo').value.trim();
+      const conteudo_criptografado = document.getElementById('nota-conteudo').value;
+
+      const resp = await fetch('/api/notas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usuarioId: usuarioAtual.id,
+          titulo,
+          conteudo_criptografado
+        })
+      });
+
+      if (resp.ok) {
+        e.target.reset();
+        carregarNotas();
+      }
+    });
+
+    carregarSenhas();
+    carregarNotas();
+  </script>
+</body>
+</html>
